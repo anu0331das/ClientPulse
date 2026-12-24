@@ -1,0 +1,23 @@
+name: Client Pulse checks
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest && python check_api.py && python build_demo.py && node check_dashboard.cjs && node check_demo.cjs
+      - name: Capture the synthetic demo in Chrome
+        run: |
+          google-chrome --headless --disable-gpu --window-size=1440,1120 --screenshot="$RUNNER_TEMP/ClientPulse.png" "file://$PWD/docs/index.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClientPulse-preview
+          path: ${{ runner.temp }}/ClientPulse.png
+          if-no-files-found: error
