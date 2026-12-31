@@ -1,78 +1,30 @@
-# Client Pulse
+# BodyMetrics · DXA Body Composition Estimator
 
-A strength coach can review attendance, compare weekly top sets and see how well a simple trend predicts next week’s estimated strength. The demo uses four fictional clients and 12 weeks of data.
+[Try the interactive study](https://anu0331das.github.io/ClientPulse/) · [Methods and reproduction](composition/README.md) · [Full results](composition/results.json)
 
-[Open the live demo](https://anu0331das.github.io/ClientPulse/) · [View forecast results](RESULTS.md)
+**How much does a tape measure add to a trainer’s intake?** I compared estimates from six common intake fields with whole-body DXA scans. On 2,249 adults from a later survey cycle, adding waist and upper-arm measurements and their height ratios cut body-fat error by **13.4%**. Adding a diet recall and lifestyle questionnaire improved it by just another 0.06 percentage points.
 
-![Client Pulse dashboard showing a squat trend, attendance and six-week forecast for synthetic client C01](ClientPulse.png)
+## Test results
 
-**Try it locally** — Open [docs/index.html](docs/index.html) after downloading the project. Select C01 and squat for a rising trend, then C03 for six weeks of flat performance. Expand Forecast accuracy to compare all three methods. The read-only demo runs locally without an account or a server.
+Mean absolute error on the same 2017–18 participants. Lower is better. Lean mass excludes bone mineral and includes more than muscle.
 
-## What the numbers mean
-
-The sample contains 96 lift records across 48 weekly check-ins. A coach who records both squat and bench press for one client still gets one attendance count for that week. The dashboard tracks the most recent four calendar weeks, shows reporting coverage, and separates extra sessions from planned attendance.
-
-| Next-week estimate | Mean absolute error | Root mean squared error |
+| Information available | Body fat (percentage points) | Lean soft tissue (kg) |
 |---|---:|---:|
-| Repeat the last estimate | 5.10 lb | 6.19 lb |
-| Average the last four weeks | 5.65 lb | 7.24 lb |
-| Fit a straight line to six weeks | 3.26 lb | 4.31 lb |
+| BMI alone | 5.99 | 8.66 |
+| BMI, age and recorded sex | 3.07 | 4.25 |
+| Also height and weight separately | 3.07 | 2.41 |
+| **Also waist and upper arm** | **2.66** | **2.17** |
+| Also dietary recall | 2.64 | 2.16 |
+| Also sleep and activity | 2.60 | 2.15 |
 
-Across [48 walk-forward predictions](predictions.csv), the fitted trend had 36.2% lower mean absolute error than repeating the previous value. These fictional histories repeat patterns across athletes. The comparison demonstrates how to evaluate a forecast. It cannot establish real-world accuracy or the effectiveness of a training plan. See [the analysis](RESULTS.md).
+The simulator uses the six-input tape model. Its body-fat error reduction versus the scale model was 0.41 percentage points (paired 95% bootstrap interval 0.35–0.47). This additional comparison was exploratory. The results do not establish that changing habits would change body composition.
 
-## Run the connected app
+## How it works
 
-Use Python 3.11+ and an empty development database. From the project root run:
+- Joined 24 public [CDC NHANES](https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx) files with SQL and Python. [Cohort audit](composition/audit.json) tracks the 11,041 complete adult records.
+- Compared OLS, Ridge, Lasso, random forest and XGBoost across six feature sets and two targets. Selected algorithms by holding out each of the three development cycles in turn, then evaluated on 2017–18.
+- Examined subgroup errors and TreeSHAP contributions. The dashboard runs offline, with no input data uploaded. Use hypothetical examples. Estimates are for education and are not medical assessments.
 
-```sh
-python3 server.py
-```
+Open [docs/index.html](docs/index.html) locally in a browser or run the [Python pipeline](composition/README.md). The browser implementation was checked against all 4,498 Python test predictions.
 
-Open http://127.0.0.1:8765 and select **Add sample data** under Data controls. Use the form to log a new Monday. Refresh to check persistence. The SQLite file is local. Reimporting matching data adds no duplicates. A conflicting submission cancels the entire import. See [CSV examples](PIPELINE.md).
-
-To use FastAPI instead, create a virtual environment and run:
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn api:app --host 127.0.0.1 --port 8765
-```
-
-Both backends use the same SQLite database. Only run one at a time. Docker Compose is an optional local configuration. Use synthetic data only. The API has no accounts, user isolation or encrypted client storage. Publish only the read-only docs directory.
-
-## Trace a check-in through the system
-
-| Component | Responsibility |
-|---|---|
-| pulse.py and schema.sql | Validate CSV data, group rows and persist records in one transaction |
-| server.py and api.py | Serve the dashboard and handle requests through shared Python code |
-| features.py | Calculate rolling means, variation, trends and paired sleep correlations |
-| dashboard.html | Render accessible HTML tables and SVG charts with JavaScript and CSS |
-| forecast.py and research.py | Compare three estimates using only data available before each target week |
-| build_demo.py | Embed synthetic fixtures and benchmark results in a self-contained HTML page |
-
-### Database design
-
-| Table | Unique key | Fields and relationships |
-|---|---|---|
-| clients | alias | One alias can have many weekly check-ins |
-| checkins | alias, week | Completed and planned sessions, sleep and energy |
-| lifts | alias, week, exercise | Weight and reps. Each row references one check-in |
-
-The strength view calculates weight × (1 + reps / 30). Compare the same exercise and technique over time. A plateau flag is a review prompt. A deload, technique change or missed session can also explain a change in performance.
-
-## Reproduce the results
-
-With Node 22+ and the Python environment above, run the following commands.
-
-```sh
-python research.py
-python build_demo.py
-python -m unittest -v
-python check_api.py
-node check_dashboard.cjs
-node check_demo.cjs
-```
-
-The API check uses a temporary database. The Node checks simulate browser controls. The public demo is built from demo.csv in memory and never reads the local sandbox database.
+The earlier [Client Pulse training demo](COACH.md) uses fictional data and is separate from this study. The repository URL is retained for existing links.

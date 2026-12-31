@@ -20,4 +20,4 @@ data="""+data.strip()+"""
 render('C01','squat')
 </script></html>"""
 s=s.replace('<label class=btn>Import','<label hidden class=btn>Import')
-(ROOT/'docs/index.html').write_text(s)
+(ROOT/'docs/coach.html').write_text(s)

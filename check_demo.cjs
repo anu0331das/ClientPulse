@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert')
-const html=fs.readFileSync(__dirname+'/docs/index.html','utf8')
+const html=fs.readFileSync(__dirname+'/docs/coach.html','utf8')
 const els={}
 global.document={getElementById:k=>els[k]??={replaceChildren(...a){this.value=a[0]?.value||''}},querySelector:()=>({})}
 global.Option=class {constructor(value){this.value=value}}

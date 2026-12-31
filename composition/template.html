@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BodyMetrics · DXA Body Composition Estimator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#152f31;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1100px;padding:0 4% 50px;margin:auto}header,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #cad4cc;padding:21px 0;font-size:21px;letter-spacing:-.6px}small,.tag{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase}.tag{color:#087864}h1{font:normal clamp(36px,5vw,61px)/1.06 Georgia;letter-spacing:-.04em;margin:20px 0}h2{font-size:23px;letter-spacing:-.6px;line-height:1.2;margin:8px 0 14px}p{max-width:75ch;margin:10px 0 18px}section{padding:clamp(16px,3vw,30px);background:white;border:1px solid #dae0d9;border-radius:18px;margin:18px 0}.hero{padding:30px 0 0}nav{justify-content:start;gap:6px}input,select,button{font:inherit;color:inherit;border-radius:9px;padding:9px 12px;background:#f3f6f3;border:1px solid #d6e1da}button{cursor:pointer;font-weight:600;font-size:14px}button[aria-pressed=true],button[type=submit]{color:white;background:#005d51;border-color:#005d51}button:hover{box-shadow:inset 0 0 0 1px #439482}input,select{width:100%;display:block;margin-top:5px}label{font-size:14px;font-weight:600}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note,footer,summary{font-size:14px;color:#486161}.ink{border-radius:14px;background:#103a3a;color:white;padding:22px}.ink small{color:#95e8c7}.ink p{font-size:14px;margin:10px 0 0;color:#d3ebe3}.big{font-size:36px;letter-spacing:-1px;font-weight:600}hr{border:none;border-top:1px solid #50706e;margin:14px 0}.bars{margin-top:18px}.track{background:#edf1ef;border-radius:4px;height:11px;margin:4px 0 13px}.bar{background:#91aaa9;border-radius:4px;height:100%}.green{background:#00826a}.flex{font-size:14px}.call{background:#ebf6ed;padding:16px;border-radius:12px;margin-top:16px}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e4eae6;padding:8px 4px}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}summary{cursor:pointer;font-weight:600}details{padding:14px 0;border-top:1px solid #dde5e0}a{color:#006856}.ink b{color:#b6f4cf}#message{color:#a83b24} @media(max-width:760px){.grid{grid-template-columns:1fr;gap:15px}h2{font-size:21px}header small{font-size:10px}.formgrid{gap:8px}th,td{font-size:13px}}
+</style><main>
+<header><b>BodyMetrics <span style="color:#00826a">∿</span></b><small>DXA Body Composition Estimator</small></header>
+<div class="hero"><div class="tag" id="sample"></div><h1>How much can a tape measure tell us?</h1>
+<p>We compared estimates from a short trainer intake with whole-body DXA scans. Explore where extra measurements help and how little the model gains from a longer questionnaire.</p></div>
+<section><div class="flex"><span class="tag">01 / Holdout study</span><nav><button id="bf" aria-pressed="true">Body fat</button><button id="lm" aria-pressed="false">Lean mass</button></nav></div>
+<h2 id="headline"></h2><div class="grid"><div><div class="note" id="metric"></div><div id="chart" class="bars"></div></div>
+<div><b>What changes between rows?</b><p class="note"><b>Basic</b> adds age and recorded sex to BMI. <b>Scale</b> adds height and weight separately. <b>Tape</b> adds waist and upper-arm circumference, and their ratios to height.</p><p class="note"><b>Diet</b> adds a one-day food recall. <b>Full</b> adds sleep, sitting time and recreational activity.</p>
+<div id="difference" class="call" aria-live="polite"></div></div></div>
+<p class="note">All rows use the same test participants. <span id="tapeGain"></span></p>
+<details><summary>Compare all five algorithms</summary><p class="note">Mean absolute error on 2017–18 participants. Bold entries were selected by lowest average validation error across three earlier survey cycles. OLS means ordinary least squares.</p><div class="scroll" id="matrix"></div></details>
+<details><summary>What did the longer questionnaire add?</summary><div class="scroll" id="contrasts"></div><p class="note">Positive values mean lower error. The 95% intervals use 2,000 paired participant bootstrap samples, conditional on the fitted models. An interval crossing zero leaves the direction uncertain. These are sample comparisons, not national estimates.</p></details></section>
+<section><span class="tag">02 / Trainer intake simulator</span><h2>Try the six-input model</h2>
+<p class="note">Explore hypothetical adults aged 18–59. Use centimeters and kilograms. The waist measurement follows the NHANES iliac crest protocol, and the arm is measured at mid-upper arm. Data stays in this tab.</p>
+<div class="grid"><form id="form" autocomplete="off"><div class="formgrid">
+<label>Age (years)<input type="number" id="age" required min="18" max="59" value="32"></label>
+<label>Recorded sex<select id="female"><option value="0">Male</option><option value="1">Female</option></select></label>
+<label>Height (cm)<input id="height" type="number" required step="any" min="1" value="178"></label>
+<label>Weight (kg)<input id="weight" type="number" required step="any" min="1" value="82"></label>
+<label>Waist (cm)<input id="waist" type="number" required step="any" min="1" value="88"></label>
+<label>Upper arm (cm)<input id="arm" type="number" required step="any" min="1" value="34"></label></div>
+<nav style="margin-top:17px"><button type="submit">Estimate</button><button type="reset">Reset example</button></nav><p id="message" role="alert"></p></form>
+<div class="ink" id="output" aria-live="polite"></div></div>
+<p class="note">Lean mass excludes bone mineral and includes tissues other than muscle. Both outcomes are estimated separately. These estimates are for research only. They cannot diagnose a condition, track muscle gain or substitute for a scan. Unusual body types and combinations of inputs may produce unreliable estimates.</p></section>
+<section><span class="tag">03 / Model diagnostics</span><h2 id="diag"></h2><div class="grid"><div><b>Average contribution to the prediction</b><div id="importance" class="bars"></div><p class="note">Mean absolute TreeSHAP values on the test sample, in the outcome’s units. Related measurements can share credit. Importance does not imply causation.</p></div><div><b>Error by group</b><div id="group"></div><p class="note">Bias is prediction minus scan value. Positive bias means overestimation on average. The age and sex breakdowns overlap.</p></div></div></section>
+<section><span class="tag">04 / Data audit</span><h2>Who made it into the comparison?</h2><div class="scroll" id="cohort"></div>
+<p class="note">Counts narrow from surveyed adults aged 18–59 to valid outcomes, complete measurements, a reliable first dietary recall and complete lifestyle answers. Participants in different cycles are different people. Sleep questions changed between cycles. Results reflect a complete-case survey sample, not gym clients specifically.</p>
+<details><summary>Sources and limitations</summary><p>CDC NHANES, 2011–2018. Six files per cycle were joined by respondent ID. No DXA measurements were used as inputs. Diet and activity are self-reported. Neither the cross-sectional estimates nor the differences between models show what would happen if a person changed their habits.</p><a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DXX_J.htm">DXA documentation</a> · <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BMX_J.htm">Measurement documentation</a></details></section>
+<footer>BodyMetrics · Independent research project using public CDC data. No CDC endorsement.</footer></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),round=(n,d=2)=>n.toFixed(d),sum=k=>Object.values(data.audit).reduce((v,x)=>v+x[k],0)
+const table=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+function bars(values,highlight){
+ const max=Math.max(...values.map(x=>x[1]))
+ return values.map(([k,x])=>'<div class="flex"><span>'+k+'</span><b>'+round(x)+'</b></div><div class="track"><div class="bar '+(k===highlight?'green':'')+'" style="width:'+100*x/max+'%"></div></div>').join('')
+}
+const labels={bmi:'BMI',age:'Age',female:'Recorded sex',weight:'Weight',height:'Height',arm:'Upper arm',waist:'Waist',waist_height:'Waist / height',arm_height:'Arm / height'}
+function display(t){
+ const fat=t==='bodyfat',r=data.results[t],s=r.stats,u=fat?'percentage points':'kg',name=fat?'Body fat':'Lean mass'
+ el('bf').setAttribute('aria-pressed',fat);el('lm').setAttribute('aria-pressed',!fat)
+ const vals=Object.entries(s).map(([k,v])=>[k==='BMI'?'BMI only':k,v.models[v.selected].mae])
+ el('headline').textContent=name+' · the tape model cut error by '+round(100*(1-vals[3][1]/vals[1][1]),1)+'% versus Basic'
+ el('metric').textContent='Mean absolute error in '+u+' · lower is better'
+ el('chart').innerHTML=bars(vals,'Tape')
+ const extra=r.contrasts['Scale-Tape'].sample
+ el('tapeGain').textContent='Compared with Scale, adding the two tape measurements and their ratios reduced average error by '+round(extra[0],2)+' '+u+' (95% interval '+round(extra[1],2)+' to '+round(extra[2],2)+').'
+ const [gain,lo,hi]=r.contrasts['Tape-Full'].sample
+ el('difference').innerHTML='The full questionnaire reduced average error by <b>'+round(gain,3)+' '+u+'</b> versus Tape. '+(lo<0?'The interval includes zero.':'The improvement was small.')+'<br><span class="note">95% interval: '+round(lo,3)+' to '+round(hi,3)+'</span>'
+ el('matrix').innerHTML=table(['Inputs',...Object.keys(s.Tape.models)],Object.entries(s).map(([k,v])=>[k,...Object.entries(v.models).map(([m,x])=>m===v.selected?'<b>'+round(x.mae)+'</b>':round(x.mae))]))
+ el('contrasts').innerHTML=table(['Comparison','Reduction','Lower','Upper'],Object.entries(r.contrasts).map(([k,v])=>[k.replace('-',' → '),...v.sample.map(x=>round(x,3))]))
+ el('diag').textContent=name+' · tape model'
+ el('group').innerHTML=table(['Group','People','MAE','Bias'],Object.entries(r.groups).map(([k,v])=>[k,fmt(v.n),round(v.mae),round(v.bias)]))
+ el('importance').innerHTML=bars(Object.entries(r.shap.Tape).sort((a,b)=>b[1]-a[1]).map(([k,x])=>[labels[k],x]))
+}
+function infer(m,features){
+ const x=features.map((v,i)=>Math.fround((v-m.mean[i])/m.scale[i]))
+ let pred=Math.fround(m.base)
+ for(let node of m.trees){
+  while(Array.isArray(node))node=x[node[0]]<Math.fround(node[1])?node[2]:node[3]
+  pred=Math.fround(pred+Math.fround(node))
+ }
+ return pred
+}
+function estimate(){
+ const v={}
+ for(const k of ['age','female','height','weight','waist','arm'])v[k]=Number(el(k).value)
+ v.bmi=v.weight/(v.height/100)**2;v.arm_height=v.arm/v.height;v.waist_height=v.waist/v.height
+ const e=data.export
+ el('message').textContent=''
+ for(const [k,[l,h]] of Object.entries(e.bounds))if(!Number.isFinite(v[k])||v[k]<l||v[k]>h){
+  el('message').textContent=labels[k]+' falls outside the observed training range ('+round(l)+'–'+round(h)+').'
+  el('output').textContent='No estimate for this example.';return
+ }
+ const x=e.features.map(k=>v[k]),f=infer(e.bodyfat,x),m=infer(e.lean,x)
+ if(m>=v.weight||f<=0||f>=100){el('output').textContent='Inconsistent estimates. Check measurements.';return}
+ el('output').innerHTML='<small>Estimated body fat</small><div class="big">'+round(f,1)+'%</div><small>Estimated lean mass</small><div class="big">'+round(m,1)+' kg</div><hr><b>How far off could it be?</b><p>In the test group, 90% of absolute errors were below about '+round(e.bodyfat.p90,1)+' percentage points for body fat and '+round(e.lean.p90,1)+' kg for lean mass. Individual errors can be larger.</p>'
+}
+el('form').onsubmit=ev=>{ev.preventDefault();estimate()}
+el('form').oninput=()=>{el('output').textContent='Select Estimate to update the results.';el('message').textContent=''}
+el('form').onreset=()=>setTimeout(estimate,0)
+el('bf').onclick=()=>display('bodyfat');el('lm').onclick=()=>display('lean')
+el('sample').textContent='NHANES 2011–2018 · '+fmt(sum('full'))+' adults · '+fmt(data.audit.J.full)+' held out'
+el('cohort').innerHTML=table(['Cycle','Adults','DXA','Tape','Diet','Full'],Object.values(data.audit).map((x,i)=>[['2011–12','2013–14','2015–16','2017–18 test'][i],...Object.values(x).map(fmt)]).concat([['Total',...Object.keys(data.audit.G).map(k=>fmt(sum(k)))]]))
+display('bodyfat');estimate()
+</script></html>
