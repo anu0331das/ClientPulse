@@ -2,7 +2,7 @@
 
 A strength coach can review attendance, compare weekly top sets and see how well a simple trend predicts next week’s estimated strength. The demo uses four fictional clients and 12 weeks of data.
 
-[Open the live demo](https://anu0331das.github.io/ClientPulse/coach.html) · [View forecast results](RESULTS.md)
+[Open the live demo](https://anu0331das.github.io/BodyMetrics/coach.html) · [View forecast results](RESULTS.md)
 
 ![Client Pulse dashboard showing a squat trend, attendance and six-week forecast for synthetic client C01](ClientPulse.png)
 

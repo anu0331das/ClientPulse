@@ -1,6 +1,6 @@
 # BodyMetrics · DXA Body Composition Estimator
 
-[Try the interactive study](https://anu0331das.github.io/ClientPulse/) · [Methods and reproduction](composition/README.md) · [Full results](composition/results.json)
+[Try the interactive study](https://anu0331das.github.io/BodyMetrics/) · [Methods and reproduction](composition/README.md) · [Full results](composition/results.json)
 
 **How much does a tape measure add to a trainer’s intake?** I compared estimates from six common intake fields with whole-body DXA scans. On 2,249 adults from a later survey cycle, adding waist and upper-arm measurements and their height ratios cut body-fat error by **13.4%**. Adding a diet recall and lifestyle questionnaire improved it by just another 0.06 percentage points.
 
